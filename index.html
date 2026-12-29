@@ -1,41 +1,140 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WorkOrbit — Personal Work Planner</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#17283e;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:#173655;color:white;padding:24px 18px}h1,h2,p{margin:0 0 12px}main,header>div{max-width:850px;margin:auto}main{padding:14px}section{background:white;border:1px solid #d6dfeb;border-radius:15px;padding:16px;margin-bottom:14px}h2{font-size:20px}label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}input,select,button{font:inherit;width:100%;min-height:44px;padding:9px;border:1px solid #c8d3e2;border-radius:8px;background:white;color:#17283e}button{background:#2462ce;color:white;border:0;font-weight:600;cursor:pointer}button.alt{background:#e8eef8;color:#173655}button.del{background:#fce8e5;color:#a12b20} .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.full{grid-column:1/-1}.stat{background:#f3f6fb;padding:12px;border-radius:10px}.stat b{display:block;font-size:24px}.muted,small{color:#56667a;font-size:13px}.bar{height:10px;background:#dce4ef;border-radius:10px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;background:#16834a}.entry{padding:12px 0;border-bottom:1px solid #dce4ef;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.entry>div:first-child{flex:1;min-width:140px}.entry button{width:auto;min-height:36px;font-size:13px}.notice{background:#fff7df;padding:10px;border-radius:8px;font-size:13px;margin-top:12px}.hidden{display:none!important} @media print{body{background:white}header,main{display:none}#printReport{display:block!important}#printReport table{width:100%;border-collapse:collapse;font-size:11pt}#printReport td,#printReport th{border-bottom:1px solid #aaa;text-align:left;padding:5px}} 
-footer{max-width:850px;margin:0 auto;padding:10px 18px 24px;text-align:center;color:#56667a;font-size:13px}footer strong{color:#173655}
-</style></head><body><header><div><h1>WorkOrbit</h1><p>Personal work planner &amp; day allowance</p></div></header><main>
-<section><h2>Privacy</h2><p class="muted">Your records are saved only in this browser on this device. Other visitors have their own separate records. Backups and shared PDFs may contain personal data.</p></section><section><h2>Annual allowance</h2><div class="grid"><div><label for="year">Allowance year</label><select id="year"></select></div><div><label for="allowance">Full-day allowance</label><input id="allowance" type="number" min="1" value="140"></div></div><div id="annual" class="grid" style="margin-top:12px"></div><div class="bar"><i id="bar"></i></div><p id="progress" class="muted"></p><div class="stat" style="margin-top:12px"><span>Remaining allowance balance</span><b id="balance" aria-live="polite"></b><small>Full-day equivalents left in the selected year</small></div><p class="notice">Estimate: up to 4 hours per calendar day = ½ day; over 4 hours = 1 day. Confirm the applicable rules and allowance for your residence permit. Overnight shifts are assigned to their start date; adjust manually if needed.</p></section>
-<section><h2>Summary &amp; PDF report</h2><div class="grid"><div><label for="period">Report period</label><select id="period"><option value="week">Weekly</option><option value="month">Monthly</option><option value="year">Yearly</option><option value="all">All time</option></select></div><div id="anchorWrap"><label for="anchor">Choose date in period</label><input id="anchor" type="date"></div></div><p id="range" class="muted" style="margin-top:12px"></p><div id="summary" class="grid"></div><div id="breakdown" class="muted" style="margin:12px 0"></div><div class="grid"><button id="pdf">Download PDF</button><button id="share" class="alt">Share PDF</button></div><p class="muted" style="margin-top:8px">Download creates a PDF directly. Share uses your device’s share sheet where supported.</p></section>
-<section><h2>Add or edit shift</h2><form id="shiftForm"><div class="grid"><div><label for="date">Date</label><input id="date" type="date" required></div><div><label for="job">Employer</label><input id="job" list="jobs" placeholder="Employer name" required><datalist id="jobs"></datalist></div><div><label for="start">Start</label><input id="start" type="time" value="09:00" required></div><div><label for="end">End</label><input id="end" type="time" value="13:00" required></div><div><label for="pause">Unpaid break (minutes)</label><input id="pause" type="number" min="0" value="0" required></div><div><label for="status">Record type</label><select id="status"><option value="planned">Future shift</option><option value="worked">Worked shift</option></select></div><div class="full"><label for="notes">Notes</label><input id="notes" placeholder="Optional"></div><div class="full"><p id="duration" class="muted"></p><button id="save" type="submit">Save shift</button><button id="cancel" type="button" class="alt hidden">Cancel edit</button></div></div></form></section>
-<section><h2>Upcoming shifts</h2><div style="margin-bottom:14px"><h3>Email reminder settings</h3><form id="reminderSettings"><label for="reminderEmail">Your reminder email address</label><input id="reminderEmail" type="email" placeholder="you@example.com" required><p class="muted">Requested reminders: 24 hours and 2 hours before each shift.</p><button type="submit">Save email preference</button></form><p id="reminderStatus" class="muted" role="status">Email delivery is not connected. A scheduled email service must be configured before reminders can be sent.</p></div><p class="muted">After a shift ends, it is moved to worked records when you open or use this website. Mark missed shifts as not worked.</p><div id="upcoming"></div></section>
-<section><h2>Work history</h2><p class="muted">Filter completed shifts by employer and export your exact dates, times and durations.</p><div class="grid"><div class="full"><label for="histJob">Employer</label><select id="histJob"><option value="">All employers</option></select></div><div><label for="histFrom">From (optional)</label><input id="histFrom" type="date"></div><div><label for="histTo">To (optional)</label><input id="histTo" type="date"></div><button id="histPdf">Download history PDF</button><button id="histShare" class="alt">Share history PDF</button></div><p id="histStats" class="muted"></p><div id="history"></div></section><section><h2>Backup</h2><p class="muted">Records are stored in this browser on this device. Export a backup before clearing browser data or switching devices.</p><div class="grid"><button id="backup" class="alt">Export backup</button><button id="restore" class="alt">Restore backup</button><input id="file" type="file" accept="application/json,.json" class="hidden"></div></section></main><footer>Created by <strong>Zakir Ayaz</strong></footer><div id="printReport" style="display:none"></div>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14243a">
+<title>WorkDay 2027 — Student Work Tracker</title>
+<style>
+:root{--navy:#14243a;--blue:#2864dc;--bg:#f3f6fb;--muted:#657184;--line:#dce3ed;--green:#16834a;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#182230;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#14243a,#244c78);color:white;padding:25px 18px}
+header .wrap,main{max-width:760px;margin:auto}h1{font-size:25px;margin:0 0 6px}header p{margin:0;color:#dce8f8}
+main{padding:16px 13px 44px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;margin:0 0 14px;box-shadow:0 3px 12px #14243a0a}
+h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:13px;font-weight:650;margin-bottom:6px;color:#344054}
+input,select,button{width:100%;font:inherit;border:1px solid #cbd5e1;border-radius:9px;padding:11px;background:white;color:#182230;min-height:44px}
+button{border:0;background:var(--blue);color:white;font-weight:650;cursor:pointer}.secondary{background:#edf2f8;color:#1c2b40;border:1px solid var(--line)}.danger{background:#fff0ee;color:var(--red);border:1px solid #f1c7c1}
+.full{grid-column:1/-1}.muted,small{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{padding:13px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe}.stat strong{display:block;font-size:25px;margin-top:5px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted);font-weight:650}
+.progress{height:12px;border-radius:99px;background:#e8edf5;overflow:hidden;margin:12px 0 7px}.bar{height:100%;background:var(--green);width:0}
+.actions{display:flex;gap:9px;flex-wrap:wrap}.actions button{flex:1;min-width:130px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted)}
+.entry{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}
+.notice{background:#fff8e6;border:1px solid #f0dfaa;border-radius:10px;padding:11px;font-size:13px;color:#6b5515;line-height:1.45}
+.hidden{display:none!important}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.card{padding:14px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>WorkDay 2027</h1><p>Student work hours and annual day allowance tracker</p></div></header>
+<main>
+<section class="card">
+<h2>Annual allowance overview</h2>
+<div class="grid">
+<div><label for="year">Select year</label><select id="year"></select></div>
+<div><label for="allowance">Annual full-day allowance</label><input id="allowance" type="number" min="1" value="140"></div>
+</div>
+<div class="stats" style="margin-top:13px">
+<div class="stat"><span>TOTAL WORKED HOURS</span><strong id="totalHours">0 h</strong></div>
+<div class="stat"><span>WORKED DAYS (DATES)</span><strong id="workedDays">0</strong></div>
+<div class="stat"><span>ALLOWANCE USED</span><strong id="usedDays">0</strong></div>
+<div class="stat"><span>REMAINING WORKING DAYS</span><strong id="remainingDays">140</strong></div>
+</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<small id="progressText">0 of 140 full-day equivalents used</small>
+<p class="notice" style="margin:13px 0 0">Tracking estimate only: this app counts up to 4 hours on a calendar day as ½ day and more than 4 hours as 1 full-day equivalent. German residence-permit rules can depend on your permit and the applicable legal method. Confirm your individual allowance with the relevant authority.</p>
+</section>
+<section class="card">
+<h2>Add a work shift</h2>
+<div class="grid">
+<div><label for="date">Work date</label><input id="date" type="date"></div>
+<div><label for="job">Job</label><select id="job"><option>DHL</option><option>Uber Eats</option><option value="other">Other (write name)</option></select></div>
+<div id="customWrap" class="full hidden"><label for="customJob">Name of other job</label><input id="customJob" type="text" placeholder="Enter job or employer name"></div>
+<div><label for="start">Start time</label><input id="start" type="time" value="09:00"></div>
+<div><label for="end">End time</label><input id="end" type="time" value="18:00"></div>
+<div class="full"><label for="notes">Notes (optional)</label><input id="notes" type="text" placeholder="Optional details"></div>
+<div class="full"><button id="save">Add shift</button></div>
+</div>
+<p class="muted" id="duration" style="font-size:13px;margin-bottom:0">Shift length: 9 hours</p>
+</section>
+<section class="card">
+<h2>Monthly report</h2>
+<div class="grid">
+<div><label for="month">Month</label><input id="month" type="month"></div>
+<div style="display:flex;align-items:end"><button class="secondary" id="email">Prepare email report</button></div>
+</div>
+<div id="monthlySummary" class="muted" style="font-size:14px;margin-top:12px"></div>
+<div class="actions" style="margin-top:12px"><button class="secondary" id="csv">Export CSV</button></div>
+</section>
+<section class="card">
+<h2>Work history</h2>
+<div id="history"><p class="muted">No shifts recorded yet.</p></div>
+</section>
+</main>
 <script>
-const KEY='workday2027.webportal.shifts.v1', SETTINGS='workday2027.allowances.v2';const $=id=>document.getElementById(id);let records=[],allowances={},editing=null;try{records=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(records))records=[];allowances=JSON.parse(localStorage.getItem(SETTINGS)||'{}')||{}}catch(e){}const iso=d=>{let a=new Date(d);return a.getFullYear()+'-'+String(a.getMonth()+1).padStart(2,'0')+'-'+String(a.getDate()).padStart(2,'0')};const today=()=>iso(new Date());const fmt=n=>Number(n.toFixed(2)).toString();const hours=r=>Number(r.hours)||0;function duration(){let a=$('start').value,b=$('end').value;if(!a||!b)return 0;let mins=t=>{let [h,m]=t.split(':').map(Number);return h*60+m};let n=mins(b)-mins(a);if(n<=0)n+=1440;return Math.max(0,(n-Number($('pause').value||0))/60)}
-function endAt(r){if(!r.date||!r.endTime||!r.startTime)return Infinity;let d=new Date(r.date+'T'+r.endTime);if(r.endTime<=r.startTime)d.setDate(d.getDate()+1);return d.getTime()}
-function promote(){let changed=false;for(let r of records){if(r.status==='planned'&&endAt(r)<=Date.now()){r.status='worked';changed=true}}if(changed)store()}
-function store(){try{localStorage.setItem(KEY,JSON.stringify(records));localStorage.setItem(SETTINGS,JSON.stringify(allowances))}catch(e){alert('Unable to save browser data. Export a backup.')}}
-const worked=()=>records.filter(r=>!r.status||r.status==='worked');const planned=()=>records.filter(r=>r.status==='planned');function stats(list){let days={};for(let r of list)days[r.date]=(days[r.date]||0)+hours(r);return {hours:list.reduce((s,r)=>s+hours(r),0),days:Object.keys(days).length,used:Object.values(days).reduce((s,h)=>s+(h<=4?0.5:1),0),shifts:list.length}}
-function el(tag,txt,cls){let n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}function statsBox(id,items){let n=$(id);n.replaceChildren();for(let [label,val] of items){let d=el('div',undefined,'stat');d.append(el('small',label),el('b',val));n.append(d)}}
-function range(){let p=$('period').value,a=$('anchor').value||today(),d=new Date(a+'T12:00:00'),start=a,end=a;if(p==='all')return ['', '9999-12-31','All time'];if(p==='week'){d.setDate(d.getDate()-((d.getDay()+6)%7));start=iso(d);d.setDate(d.getDate()+6);end=iso(d)}if(p==='month'){start=a.slice(0,7)+'-01';end=iso(new Date(d.getFullYear(),d.getMonth()+1,0))}if(p==='year'){start=a.slice(0,4)+'-01-01';end=a.slice(0,4)+'-12-31'}return [start,end,start+' to '+end]}
-function selected(){let [a,b]=range();return worked().filter(r=>r.date>=a&&r.date<=b).sort((a,b)=>a.date.localeCompare(b.date))}function allowance(y){return Number(allowances[y]??140)}
-function years(){let ys=new Set([String(new Date().getFullYear()),'2027',...records.map(r=>String(r.date||'').slice(0,4)),...Object.keys(allowances)]);let old=$('year').value; $('year').replaceChildren();for(let y of [...ys].filter(y=>/^\d{4}$/.test(y)).sort()){let o=el('option',y);o.value=y;$('year').append(o)}$('year').value=old&&ys.has(old)?old:today().slice(0,4);$('allowance').value=allowance($('year').value)}
-function render(){promote();years();let y=$('year').value,s=stats(worked().filter(r=>r.date.startsWith(y))),limit=allowance(y),rem=Math.max(0,limit-s.used);$('balance').textContent=fmt(rem)+' days';statsBox('annual',[['Hours worked',fmt(s.hours)+' h'],['Worked dates',s.days],['Allowance used',fmt(s.used)],['Remaining days',fmt(rem)]]);$('bar').style.width=Math.min(100,s.used/limit*100)+'%';$('progress').textContent=fmt(s.used)+' / '+limit+' day equivalents used'+(s.used>limit?' (over allowance)':'');let list=selected(),t=stats(list);$('range').textContent=range()[2];$('anchorWrap').classList.toggle('hidden',$('period').value==='all');statsBox('summary',[['Worked hours',fmt(t.hours)+' h'],['Worked dates',t.days],['Shifts',t.shifts],['Day equivalents',fmt(t.used)]]);let jobs={};for(let r of list){let k=r.job||'Job';(jobs[k]??=[]).push(r)}$('breakdown').replaceChildren(el('b','By employer'));for(let [k,v] of Object.entries(jobs)){let z=stats(v);$('breakdown').append(el('p',k+' · '+fmt(z.hours)+' h · '+z.days+' dates · '+z.shifts+' shifts'))}if(!list.length)$('breakdown').append(el('p','No worked shifts in this period.'));showList('upcoming',planned(),true);refreshHistory()}
-function showList(id,list,isPlan){let n=$(id);n.replaceChildren();if(!list.length){n.append(el('p','No shifts yet.','muted'));return}for(let r of [...list].sort((a,b)=>isPlan?a.date.localeCompare(b.date):b.date.localeCompare(a.date))){let d=el('div',undefined,'entry'),info=el('div');info.append(el('b',(r.job||'Job')+' · '+r.date),el('div',(r.startTime||'')+'–'+(r.endTime||'')+' · '+fmt(hours(r))+' h'+(r.notes?' · '+r.notes:''),'muted'));d.append(info);let btn=(label,cls,fn)=>{let b=el('button',label,cls);b.type='button';b.onclick=fn;d.append(b)};if(isPlan)btn('Mark worked','alt',()=>{r.status='worked';store();render()});btn('Edit','alt',()=>edit(r));btn(isPlan?'Not worked':'Delete','del',()=>{if(confirm(isPlan?'Remove this missed shift?':'Delete this record?')){records=records.filter(x=>x!==r);store();render()}});n.append(d)}}
-function edit(r){editing=r.id;for(let [id,v] of Object.entries({date:r.date,job:r.job,start:r.startTime,end:r.endTime,pause:r.pause||0,status:r.status||'worked',notes:r.notes||''}))$(id).value=v;$('save').textContent='Update shift';$('cancel').classList.remove('hidden');update();$('shiftForm').scrollIntoView({behavior:'smooth'})}function reset(){editing=null;$('save').textContent='Save shift';$('cancel').classList.add('hidden');$('notes').value='';try{$('reminderEmail').value=localStorage.getItem('workday_reminder_email')||''}catch(e){}
-$('reminderSettings').onsubmit=e=>{e.preventDefault();try{localStorage.setItem('workday_reminder_email',$('reminderEmail').value.trim());$('reminderStatus').textContent='Email preference saved on this browser. Delivery is not active until a scheduled email service is connected.'}catch(err){$('reminderStatus').textContent='Could not save email preference in this browser.'}};
-$('date').value=today();$('status').value='planned'}function update(){$('duration').textContent='Net shift length: '+fmt(duration())+' hours'}
-$('shiftForm').onsubmit=e=>{e.preventDefault();let h=duration();if(h<=0){alert('Break must be shorter than the shift.');return}let r={id:editing||Date.now().toString()+Math.random().toString(36).slice(2),date:$('date').value,job:$('job').value.trim(),startTime:$('start').value,endTime:$('end').value,pause:Number($('pause').value),hours:h,notes:$('notes').value.trim(),status:$('status').value};if(!r.job)return;if(r.status==='planned'&&endAt(r)<=Date.now())r.status='worked';let idx=records.findIndex(x=>x.id===editing);if(idx>=0)records[idx]=r;else records.push(r);store();reset();render()};$('cancel').onclick=reset;for(let id of ['start','end','pause'])$(id).oninput=update;for(let id of ['year','period','anchor'])$(id).onchange=render;$('allowance').onchange=()=>{let n=Number($('allowance').value);if(n>0){allowances[$('year').value]=n;store()}render()};
-function report(){let list=selected(),s=stats(list),y=$('year').value,a=stats(worked().filter(r=>r.date.startsWith(y)));return {list,s,title:'WorkOrbit report — '+range()[2],annual:'Allowance '+y+': '+fmt(a.used)+' used / '+allowance(y)+'; '+fmt(Math.max(0,allowance(y)-a.used))+' remaining (estimate).'}}function lines(){let r=report();return [r.title,'Created by Zakir Ayaz','Hours: '+fmt(r.s.hours)+' | Worked dates: '+r.s.days+' | Shifts: '+r.s.shifts+' | Day equivalents: '+fmt(r.s.used),r.annual,'',...r.list.map(x=>[x.date,x.job,(x.startTime||'')+'–'+(x.endTime||''),fmt(hours(x))+' h',x.notes||''].join(' | '))]}
-$('pdf').onclick=()=>download(pdfBlob(),'WorkOrbit-report.pdf');
-function printReport(){let r=report(),n=$('printReport');n.replaceChildren(el('h1',r.title),el('p',lines()[1]),el('p',lines()[2]),el('p',r.annual));let t=el('table'),head=el('tr');for(let x of ['Date','Employer','Time','Hours','Notes'])head.append(el('th',x));t.append(head);for(let x of r.list){let row=el('tr');for(let v of [x.date,x.job,(x.startTime||'')+'–'+(x.endTime||''),fmt(hours(x)),x.notes||''])row.append(el('td',v));t.append(row)}n.append(t);window.print()};
-// Generate a compact, dependency-free PDF for sharing; use print for full Unicode support.
-function pdfBlob(reportLines=lines()){let ls=reportLines.flatMap(s=>{s=s.normalize('NFKD').replace(/[^\x20-\x7e]/g,'-');return s.match(/.{1,88}/g)||['']});let pages=[];for(let i=0;i<ls.length;i+=48)pages.push(ls.slice(i,i+48));let objs=['',''];let add=s=>{objs.push(s);return objs.length};let font=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'),ids=[];for(let page of pages){let esc=s=>s.replace(/([\\()])/g,'\\$1');let stream='BT /F1 10 Tf 40 800 Td 15 TL '+page.map(s=>'('+esc(s)+') Tj T*').join('\n')+' ET';let content=add('<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');ids.push(add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 '+font+' 0 R >> >> /Contents '+content+' 0 R >>'))}objs[0]='<< /Type /Catalog /Pages 2 0 R >>';objs[1]='<< /Type /Pages /Kids ['+ids.map(i=>i+' 0 R').join(' ')+'] /Count '+ids.length+' >>';let out='%PDF-1.4\n',offset=[0];objs.forEach((s,i)=>{offset.push(out.length);out+=(i+1)+' 0 obj\n'+s+'\nendobj\n'});let pos=out.length;out+='xref\n0 '+offset.length+'\n0000000000 65535 f \n'+offset.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+pos+'\n%%EOF';return new Blob([out],{type:'application/pdf'})}
-function download(blob,name){let url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}$('share').onclick=async()=>{let f=new File([pdfBlob()],'WorkOrbit-report.pdf',{type:'application/pdf'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'WorkOrbit report'});return}alert('PDF sharing is unavailable in this browser. Downloading the PDF instead.');download(f,f.name)}catch(e){if(e.name!=='AbortError')alert('Sharing failed. Use the PDF print option instead.')}};
-$('backup').onclick=()=>download(new Blob([JSON.stringify({records,allowances},null,2)],{type:'application/json'}),'WorkOrbit-backup.json');$('restore').onclick=()=>$('file').click();$('file').onchange=async e=>{try{let data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data.records)||!data.records.every(r=>r&&typeof r.date==='string'&&typeof r.id==='string'&&Number.isFinite(Number(r.hours))))throw Error();if(confirm('Replace current records with this backup?')){records=data.records;allowances=data.allowances||{};store();render()}}catch(err){alert('Invalid backup file.')}e.target.value=''};
-
-function historyList(){let job=$('histJob').value,from=$('histFrom').value,to=$('histTo').value;return worked().filter(r=>(!job||(r.job||'Job')===job)&&(!from||r.date>=from)&&(!to||r.date<=to)).sort((a,b)=>a.date.localeCompare(b.date)||(a.startTime||'').localeCompare(b.startTime||''))}
-function refreshHistory(){let sel=$('histJob'),old=sel.value;sel.replaceChildren();let all=el('option','All employers');all.value='';sel.append(all);for(let job of [...new Set(worked().map(r=>r.job||'Job'))].sort()){let o=el('option',job);o.value=job;sel.append(o)}if([...sel.options].some(o=>o.value===old))sel.value=old;let list=historyList(),s=stats(list);$('histStats').textContent=s.shifts+' shifts · '+s.days+' worked dates · '+fmt(s.hours)+' hours';showList('history',list,false)}
-function historyLines(){let list=historyList(),s=stats(list);return ['Work history — '+($('histJob').value||'All employers'),'Created by Zakir Ayaz','Period: '+($('histFrom').value||'Beginning')+' to '+($('histTo').value||'Present'),'Total: '+s.shifts+' shifts | '+s.days+' worked dates | '+fmt(s.hours)+' hours','',...list.map(r=>r.date+' | '+(r.job||'Job')+' | '+(r.startTime||'')+' - '+(r.endTime||'')+(r.endTime<=r.startTime?' (next day)':'')+' | '+fmt(hours(r))+' h | Break: '+(r.pause||0)+' min'+(r.notes?' | '+r.notes:''))]}
-for(let id of ['histJob','histFrom','histTo'])$(id).onchange=refreshHistory;
-$('histPdf').onclick=()=>download(pdfBlob(historyLines()),'WorkOrbit-history.pdf');
-$('histShare').onclick=async()=>{let f=new File([pdfBlob(historyLines())],'WorkOrbit-history.pdf',{type:'application/pdf'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Work history'});return}alert('Sharing is unavailable. Downloading the PDF instead.');download(f,f.name)}catch(e){if(e.name!=='AbortError')alert('Sharing failed. Please download the PDF instead.')}};
-$('date').value=today();$('anchor').value=today();update();render();setInterval(()=>{let before=records.filter(r=>r.status==='planned').length;promote();if(before!==planned().length)render()},30000);
-</script></body></html>
+const KEY='workday2027.webportal.shifts.v1';
+let records=[];
+try{records=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(records))records=[]}catch(e){records=[]}
+const $=id=>document.getElementById(id);
+const today=new Date();
+const iso=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+$('date').value=iso(today);$('month').value=iso(today).slice(0,7);
+for(let y=today.getFullYear()-5;y<=2027;y++){const o=document.createElement('option');o.value=y;o.textContent=y;$('year').append(o)}
+const years=[...new Set(records.map(r=>(r.date||'').slice(0,4)).filter(Boolean).map(Number))];
+years.forEach(y=>{if(![...$('year').options].some(o=>Number(o.value)===y)){const o=document.createElement('option');o.value=y;o.textContent=y;$('year').append(o)}});
+$('year').value=String(today.getFullYear());
+function duration(){if(!$('start').value||!$('end').value)return 0;let [sh,sm]=$('start').value.split(':').map(Number),[eh,em]=$('end').value.split(':').map(Number);let mins=eh*60+em-(sh*60+sm);if(mins<=0)mins+=1440;return mins/60}
+function fmt(n){return Number(n.toFixed(2)).toString()}
+function persist(){localStorage.setItem(KEY,JSON.stringify(records));render()}
+function jobName(){return $('job').value==='other'?$('customJob').value.trim():' '+$('job').value}
+$('job').addEventListener('change',()=>{$('customWrap').classList.toggle('hidden',$('job').value!=='other')});
+function updateDuration(){$('duration').textContent='Shift length: '+fmt(duration())+' hours'+(duration()>4?' · 1 full-day equivalent':' · ½ day equivalent')}
+$('start').addEventListener('change',updateDuration);$('end').addEventListener('change',updateDuration);
+$('save').addEventListener('click',()=>{
+ const date=$('date').value,job=jobName().trim(),hours=duration();
+ if(!date){alert('Please choose the work date.');return}
+ if(!job){alert('Please enter the name of the other job.');return}
+ if(hours<=0){alert('Please enter valid start and end times.');return}
+ records.push({id:Date.now().toString(),date,job,startTime:$('start').value,endTime:$('end').value,hours,notes:$('notes').value.trim()});
+ $('notes').value='';persist();alert('Shift saved.');
+});
+function yearStats(y){
+ const list=records.filter(r=>(r.date||'').slice(0,4)===String(y));
+ const hours=list.reduce((s,r)=>s+Number(r.hours||0),0);
+ const unique=new Set(list.map(r=>r.date)).size;
+ const byDate={};
+ list.forEach(r=>byDate[r.date]=(byDate[r.date]||0)+Number(r.hours||0));
+ const used=Object.values(byDate).reduce((s,h)=>s+(h<=4?0.5:1),0);
+ const allowance=Math.max(0,Number($('allowance').value)||140);
+ return {list,hours,unique,used,remaining:Math.max(0,allowance-used),allowance};
+}
+function render(){
+ const y=$('year').value||today.getFullYear(),s=yearStats(y);
+ $('totalHours').textContent=fmt(s.hours)+' h';$('workedDays').textContent=s.unique;
+ $('usedDays').textContent=fmt(s.used);$('remainingDays').textContent=fmt(s.remaining);
+ $('bar').style.width=Math.min(100,s.used/Math.max(1,s.allowance)*100)+'%';
+ $('progressText').textContent=fmt(s.used)+' of '+fmt(s.allowance)+' full-day equivalents used';
+ const m=$('month').value,ml=records.filter(r=>(r.date||'').slice(0,7)===m);
+ const mh=ml.reduce((a,r)=>a+Number(r.hours||0),0),md=new Set(ml.map(r=>r.date)).size;
+ $('monthlySummary').textContent=m?`${ml.length} shifts · ${fmt(mh)} hours · ${md} different work dates`:'Choose a month to view its summary.';
+ const h=$('history');h.innerHTML='';
+ const sorted=[...records].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ if(!sorted.length){h.innerHTML='<p class="muted">No shifts recorded yet.</p>';return}
+ sorted.forEach(r=>{
+  const div=document.createElement('div');div.className='entry';
+  const info=document.createElement('div');
+  const strong=document.createElement('strong');strong.textContent=(r.job||'Job')+' · '+r.date;info.append(strong);
+  const small=document.createElement('div');small.className='muted';small.style.fontSize='12px';
+  small.textContent=(r.startTime&&r.endTime?r.startTime+'–'+r.endTime+' · ':'')+fmt(Number(r.hours||0))+' h'+(r.notes?' · '+r.notes:'');info.append(small);
+  const del=document.createElement('button');del.className='danger';del.textContent='Delete';del.style.width='auto';del.style.padding='7px 10px';del.addEventListener('click',()=>{if(confirm('Delete this shift?')){records=records.filter(x=>x.id!==r.id);persist()}});
+  div.append(info,del);h.append(div);
+ });
+}
+$('year').addEventListener('change',render);$('allowance').addEventListener('input',render);$('month').addEventListener('change',render);
+function reportText(){const m=$('month').value,arr=records.filter(r=>(r.date||'').slice(0,7)===m);const hours=arr.reduce((s,r)=>s+Number(r.hours||0),0);return `WorkDay monthly report — ${m}\nShifts: ${arr.length}\nTotal worked hours: ${fmt(hours)}\nWorked dates: ${new Set(arr.map(r=>r.date)).size}\n\n`+arr.map(r=>`${r.date} | ${r.job} | ${r.startTime||''}-${r.endTime||''} | ${fmt(Number(r.hours||0))} hours${r.notes?' | '+r.notes:''}`).join('\n')}
+$('email').addEventListener('click',()=>{const m=$('month').value;if(!m){alert('Choose a month first.');return}location.href='mailto:?subject='+encodeURIComponent('WorkDay report '+m)+'&body='+encodeURIComponent(reportText())});
+$('csv').addEventListener('click',()=>{const m=$('month').value,arr=records.filter(r=>(r.date||'').slice(0,7)===m);const rows=[['Date','Job','Start','End','Hours','Notes'],...arr.map(r=>[r.date,r.job,r.startTime||'',r.endTime||'',r.hours,r.notes||''])];const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='WorkDay-'+m+'.csv';a.click();URL.revokeObjectURL(url)});
+render();updateDuration();
+</script>
+</body></html>
